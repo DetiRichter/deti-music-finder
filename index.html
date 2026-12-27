@@ -1,0 +1,24 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deti Music Finder</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111827">
+<style>body{font-family:system-ui;background:#0b1020;color:#fff;margin:0;padding:20px}h1{text-align:center}button{background:#2563eb;color:#fff;border:0;border-radius:16px;padding:16px 20px;font-size:18px;margin:6px;width:100%}button.big{width:190px;height:190px;border-radius:50%;font-size:24px;background:radial-gradient(circle,#38bdf8,#2563eb);display:block;margin:25px auto}input{width:100%;padding:14px;border-radius:12px;border:0;margin:6px 0;box-sizing:border-box}.card{background:#1f2937;padding:16px;border-radius:16px;margin:14px 0}a{color:#7dd3fc}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}</style></head>
+<body><h1>🎵 Deti Music Finder</h1><p id="status" style="text-align:center"></p>
+<button class="big" onclick="record('hoeren')">🎤<br>Hören</button>
+<div class="row"><button onclick="record('summen')">🎶 Summen</button><button onclick="document.getElementById('file').click()">📁 Datei</button></div>
+<input type="file" id="file" accept="audio/*,video/*" hidden onchange="sendFile(this.files[0])">
+<div class="card"><b>YouTube / Link erkennen</b><input id="url" placeholder="Link hier einfügen"><button onclick="sendUrl()">Link erkennen</button></div>
+<div class="card"><b>Einstellungen</b><input id="key" placeholder="AudD API-Key einfügen"><button onclick="saveKey()">Key speichern</button><button onclick="testKey()">Key testen</button>
+<p>Key holen: <a href="https://dashboard.audd.io/signup" target="_blank">dashboard.audd.io/signup</a> (300 frei)</p></div>
+<div class="card" id="result">Noch kein Ergebnis</div>
+<div class="card"><b>Verlauf</b><div id="history"></div></div>
+<script>
+let key=localStorage.getItem('audd')||'';document.getElementById('key').value=key;upd();
+function upd(){status.textContent=key?'✅ Echt-Modus AudD aktiv':'⚠️ Kein Key gespeichert'}
+function saveKey(){key=document.getElementById('key').value.trim();localStorage.setItem('audd',key);upd();alert('Gespeichert')}
+async function audd(form){if(!key)return alert('Erst Key speichern');form.append('api_token',key);form.append('return','apple_music,spotify,deezer,lyrics');result.innerHTML='⏳ Erkenne...';try{let r=await fetch('https://api.audd.io/',{method:'POST',body:form});let j=await r.json();show(j)}catch(e){result.innerHTML='❌ Fehler: '+e.message}}
+function show(j){if(j.status!=='success'||!j.result){result.innerHTML='❌ Kein Song gefunden. Näher ran / lauter versuchen.<br><small>'+JSON.stringify(j).slice(0,300)+'</small>';return}let s=j.result;result.innerHTML=`<h2>${s.title}</h2><p>${s.artist}<br>${s.album||''} ${s.release_date||''}</p><p><a target="_blank" href="${s.song_link}">▶ Song öffnen</a></p><pre style="white-space:pre-wrap">${s.lyrics||''}</pre>`;let h=JSON.parse(localStorage.getItem('hist')||'[]');h.unshift(s.artist+' - '+s.title);localStorage.setItem('hist',JSON.stringify(h.slice(0,50)));hist()}
+function hist(){history.innerHTML=(JSON.parse(localStorage.getItem('hist')||'[]')).map(x=>'• '+x).join('<br>')}hist();
+function testKey(){let f=new FormData();f.append('url','https://audd.tech/example.mp3');audd(f)}
+function sendUrl(){let f=new FormData();f.append('url',url.value.trim());audd(f)}
+function sendFile(file){if(!file)return;let f=new FormData();f.append('file',file);audd(f)}
+async function record(mode){try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});let rec=new MediaRecorder(stream),ch=[];rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());sendFile(new File(ch,'aufnahme.webm',{type:ch[0].type}))};rec.start();result.innerHTML=mode=='summen'?'🎶 Summe jetzt 12 Sekunden...':'🎤 Höre 10 Sekunden...';setTimeout(()=>rec.stop(),mode=='summen'?12000:10000)}catch(e){alert('Mikrofon Fehler: '+e.message)}}
+</script></body></html>
