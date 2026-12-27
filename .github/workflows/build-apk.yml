@@ -36,10 +36,10 @@ jobs:
           EOF
           cat > android/app/src/main/java/de/deti/musicfinder/MainActivity.java <<'EOF'
           package de.deti.musicfinder;import android.app.Activity;import android.os.Bundle;import android.webkit.*;import android.Manifest;import android.content.pm.PackageManager;
-          public class MainActivity extends Activity{public void onCreate(Bundle b){super.onCreate(b);if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);WebView w=new WebView(this);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.setWebChromeClient(new WebChromeClient(){public void onPermissionRequest(PermissionRequest r){r.grant(r.getResources());}});w.loadUrl("file:///android_asset/index.html");setContentView(w);}}
+          public class MainActivity extends Activity{public void onCreate(Bundle b){super.onCreate(b);if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);WebView w=new WebView(this);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.setWebChromeClient(new WebChromeClient(){public void onPermissionRequest(PermissionRequest r){r.grant(r.getResources());}});w.loadUrl("https://detirichter.github.io/deti-music-finder/");setContentView(w);}}
           EOF
       - run: cd android && gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: DetiMusicFinder-APK
-          path: android/app/build/outputs/apk/debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
